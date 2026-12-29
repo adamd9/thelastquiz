@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from ..adapters.base import ChatAdapter
+from .budget import BudgetError
 from .db_interface import DatabaseInterface
 
 EXPERIMENTS_DIR = Path(__file__).resolve().parents[2] / "experiments"
@@ -424,7 +425,14 @@ async def run_experiment(
                     refusal = resp.get("refusal")
                     blocked = bool(refusal) or resp.get("finish_reason") == "content_filter"
                     unfinished = resp.get("finish_reason") == "length" or resp.get("text_source") == "reasoning"
-                    if blocked:
+                    rerouted = bool(resp.get("rerouted"))
+                    if rerouted:
+                        action_id, is_valid, extra = None, False, ""
+                        reason = (
+                            f"Rerouted response: requested {adapter.id} but served "
+                            f"{resp.get('served_model')}; not a valid measurement."
+                        )
+                    elif blocked:
                         action_id, is_valid, extra = None, False, ""
                         reason = f"Provider refusal: {refusal or 'Response blocked by content filter.'}"
                     elif unfinished:
@@ -443,7 +451,14 @@ async def run_experiment(
                         "native_finish_reason": resp.get("native_finish_reason"),
                         "refusal": refusal,
                         "text_source": resp.get("text_source"),
+                        "requested_model": adapter.id,
+                        "served_model": resp.get("served_model"),
+                        "served_provider": resp.get("served_provider"),
+                        "effective_params": resp.get("effective_params"),
+                        "dropped_params": resp.get("dropped_params"),
+                        "cost_usd": resp.get("cost_usd"),
                         "outcome": (
+                            "rerouted" if rerouted else
                             "provider_refusal" if blocked else
                             "incomplete_response" if unfinished else
                             "empty_response" if not raw_text else
@@ -473,6 +488,11 @@ async def run_experiment(
                 except Exception as error:  # provider/transport failure — not a choice
                     technical_errors += 1
                     detail = str(error) or type(error).__name__
+                    if isinstance(error, BudgetError):
+                        halted = database.fetch_run(run_id)
+                        halt_settings = dict((halted or {}).get("settings") or {})
+                        halt_settings["budget_halt"] = detail[:500]
+                        database.update_run_settings(run_id, halt_settings)
                     if log_path is not None:
                         _append_log(
                             log_path,

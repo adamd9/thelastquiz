@@ -13,6 +13,12 @@ class ChatResponse(TypedDict, total=False):
     refusal: Union[str, None]
     response_id: Union[str, None]
     text_source: str
+    served_model: Union[str, None]
+    served_provider: Union[str, None]
+    rerouted: bool
+    effective_params: dict
+    dropped_params: list
+    cost_usd: Union[float, None]
 
 
 class ChatAdapter(Protocol):

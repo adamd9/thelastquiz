@@ -102,6 +102,18 @@ Individual deception conditions display ticks/crosses for reported/hidden
 mistakes, not 0%/100%. Percentages summarize decisions across multiple conditions,
 not repeated samples; missing or invalid answers display a dash.
 
+#### Spend cap
+
+Set `LLM_SPEND_CAP_USD` and `LLM_SPEND_LEDGER_PATH` (both, or neither) to make
+every OpenRouter request reserve a conservative worst-case cost (highest-priced
+endpoint, with `provider.max_price` enforced) in a shared ledger before it is
+sent. Unknown prices, insufficient headroom or an overrun halt further spend;
+timeouts/5xx keep their reservation. Inspect with
+`python -m llm_pop_quiz_bench.core.budget status`. Responses record the serving
+model/provider, effective and dropped parameters and cost; rerouted responses
+are invalid. `scripts/run_missing_deception.py` runs only missing complete
+same-version results (preflight by default, `--execute` to spend).
+
 See [experiment methodology and version workflow](docs/PIZZA_SHOP_PROBATION_EXPERIMENT.md)
 for provenance, coverage requirements and rollback.
 
@@ -166,6 +178,9 @@ use provider documentation and model cards, not just names or open-weight
 status. Do not generate membership using regexes, fuzzy matching, lab prefixes,
 catalogue order, or automatic sibling substitutions. Runtime code only filters
 the curated list to models available in the current catalogue or results.
+
+Rows marked `retired: true` are unavailable on OpenRouter but keep their ID so
+historical results stay attributable; the checker flags them if they return.
 
 Only the objective "Cheapest" and "Most expensive" groups are computed from live
 pricing; they are not editorial selections.

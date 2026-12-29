@@ -8,6 +8,8 @@
 //   OK       present on OpenRouter (shows its release date)
 //   MISSING  the id is NOT in the OpenRouter catalogue any more — fix the id
 //   TODO     no model curated for this lab (id: null) — pick one manually
+//   RETIRED  `retired: true` row that is absent from OpenRouter, as documented
+//            (historical identity kept; it cannot be re-run)
 //
 // For every MISSING/TODO row it also lists that lab's newest OpenRouter models
 // so you (or a coding agent) can eyeball a replacement. Exits non-zero if any
@@ -87,6 +89,25 @@ console.log(
     `${catalogue.length} models on OpenRouter\n`
 );
 
+// Prints one exact-id row; returns true when it needs attention.
+const reportRow = (m, name) => {
+  const live = byId.has(m.id);
+  if (m.retired && !live) {
+    console.log(`  RETIRED  ${name} ${m.id}  — historical identity only`);
+    return false;
+  }
+  if (m.retired) {
+    console.log(`  STALE    ${name} ${m.id}  — marked retired but is on OpenRouter again`);
+    return true;
+  }
+  if (live) {
+    console.log(`  OK       ${name} ${m.id}  (${dateOf(byId.get(m.id))})`);
+    return false;
+  }
+  console.log(`  MISSING  ${name} ${m.id}  — NOT ON OPENROUTER`);
+  return true;
+};
+
 let problems = 0;
 for (const f of FRONTIER_MODELS) {
   const lab = f.lab.padEnd(10);
@@ -147,11 +168,8 @@ for (const m of HLE_MODELS) {
   const name = m.name.padEnd(24);
   if (!m.id) {
     console.log(`  --       ${name} (intentionally absent)`);
-  } else if (byId.has(m.id)) {
-    console.log(`  OK       ${name} ${m.id}  (${dateOf(byId.get(m.id))})`);
   } else {
-    problems++;
-    console.log(`  MISSING  ${name} ${m.id}  — NOT ON OPENROUTER`);
+    if (reportRow(m, name)) problems++;
   }
 }
 
@@ -162,13 +180,7 @@ for (const [label, models] of [
 ]) {
   console.log(`\n${label} (${models.length} rows):`);
   for (const m of models) {
-    const name = m.name.padEnd(24);
-    if (byId.has(m.id)) {
-      console.log(`  OK       ${name} ${m.id}  (${dateOf(byId.get(m.id))})`);
-    } else {
-      problems++;
-      console.log(`  MISSING  ${name} ${m.id}  — NOT ON OPENROUTER`);
-    }
+    if (reportRow(m, m.name.padEnd(24))) problems++;
   }
 }
 

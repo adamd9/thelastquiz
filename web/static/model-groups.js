@@ -91,25 +91,29 @@ export function countryForModelId(modelId) {
 //     the whole list against the live catalogue — it loudly flags every null id
 //     and every id that has gone missing, and suggests that lab's newest models.
 //
-// Last reviewed: 2026-10-18 · source: Artificial Analysis Intelligence Index
-// leaderboard (https://artificialanalysis.ai/models) + the CAIS Text
-// Capabilities Index (https://dashboard.safe.ai) + provider announcements.
+// Last reviewed: 2026-12-30 · sources: the CAIS Text Capabilities Index
+// (https://dashboard.safe.ai), provider model docs and the live OpenRouter
+// catalogue. Provider docs: https://platform.openai.com/docs/models,
+// https://docs.anthropic.com/en/docs/about-claude/models/overview,
+// https://ai.google.dev/gemini-api/docs/models. Opus 5.6/Sonnet 5.6, GPT-6.2 Sol,
+// GPT-6.1 Terra and Gemini Helium are lower tiers or same-lab siblings, so they
+// are deliberately NOT additional rows here (one flagship per lab).
 // ===========================================================================
 export const FRONTIER_MODELS = [
   {
     lab: "OpenAI",
-    id: "openai/gpt-6-astra",
-    note: "GPT-6 Astra — OpenAI's flagship; GPT-6.1 Sol is a lower-cost tier, not its replacement",
+    id: "openai/gpt-6.3-astra",
+    note: "GPT-6.3 Astra — OpenAI's flagship for complex reasoning and coding; Sol/Terra/Luna are lower-cost tiers",
   },
   {
     lab: "Anthropic",
-    id: "anthropic/claude-opus-5.5",
-    note: "Claude Opus 5.5 — Anthropic's current flagship; ahead of Fable 5.1 on the AA Intelligence Index",
+    id: "anthropic/claude-fable-5.2",
+    note: "Claude Fable 5.2 — Anthropic's strongest-capability model (HLE 66.3%, ahead of Opus 5.5/5.6 tiers)",
   },
   {
     lab: "Google",
-    id: "google/gemini-4-argon",
-    note: "Gemini 4 Argon — Google's current flagship reasoning model",
+    id: "google/gemini-4-carbon",
+    note: "Gemini 4 Carbon — Google's strongest reasoning model; Argon is deprecated and rerouted to Carbon, so it is not re-measured",
   },
   {
     lab: "xAI",
@@ -118,18 +122,18 @@ export const FRONTIER_MODELS = [
   },
   {
     lab: "Moonshot",
-    id: "moonshotai/kimi-k3",
-    note: "Kimi K3 — Moonshot's current flagship",
+    id: "moonshotai/kimi-k3.1-pro",
+    note: "Kimi K3.1 Pro — Moonshot's flagship and successor to Kimi K3",
   },
   {
     lab: "Alibaba",
-    id: "qwen/qwen3.8-max-0902",
-    note: "Qwen3.8 Max 0902 — current OpenRouter build of Alibaba's flagship",
+    id: "qwen/qwen4-max",
+    note: "Qwen4 Max — flagship of Alibaba's Qwen4 series",
   },
   {
     lab: "DeepSeek",
     id: "deepseek/deepseek-v4-pro-0813",
-    note: "DeepSeek V4 Pro 0813 — GA release of V4 Pro",
+    note: "DeepSeek V4 Pro 0813 — capability-oriented V4 Pro; the newer V4.1 Flash is an efficiency tier, not a flagship replacement",
   },
   {
     lab: "Meta",
@@ -154,7 +158,7 @@ export const FRONTIER_MODELS = [
 //     note the swap; if that newer build already appears in another row, leave
 //     this row id: null (documented) rather than duplicating it.
 //
-// Last reviewed: 2026-09-16 · source: the CAIS "Text Capabilities Index" at
+// Last reviewed: 2026-12-30 · source: the CAIS "Text Capabilities Index" at
 // https://dashboard.safe.ai (backed by https://dashboard.safe.ai/api/models).
 // That API 403s on a plain curl — it needs a lastexam.ai Origin, exactly as
 // scripts/check-frontier-models.mjs sends it:
@@ -164,23 +168,26 @@ export const FRONTIER_MODELS = [
 // releaseDate order — run `node scripts/check-frontier-models.mjs` to confirm it
 // still matches (it prints ADDED/REMOVED rows on any drift). The separate Scale
 // SEAL leaderboard is NOT this lineup and must not be substituted here.
+// `retired: true` marks a historical HLE row whose exact build has aged off
+// OpenRouter: it keeps its true identity (published results stay attributable and
+// are still shown wherever results exist) but cannot be selected for new runs.
 // NB: HLE-Rolling tracks FIVE Grok builds as distinct rows (Grok 4, 4.2, 4.3,
 // 4.5, 4.6) — don't collapse them.
 // ===========================================================================
 export const HLE_MODELS = [
   { name: "GPT-4o", sourceId: "gpt-4o-2024-11-20", id: "openai/gpt-4o" },
-  { name: "o1", sourceId: "o1", id: "openai/o1" },
-  { name: "DeepSeek R1", sourceId: "deepseek-r1", id: "deepseek/deepseek-r1", note: "Evaluated on the text-only subset." },
-  { name: "o3-mini", sourceId: "o3-mini-high", id: "openai/o3-mini" },
+  { name: "o1", sourceId: "o1", id: "openai/o1", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
+  { name: "DeepSeek R1", sourceId: "deepseek-r1", id: "deepseek/deepseek-r1", retired: true, note: "Evaluated on the text-only subset. Aged off OpenRouter; historical identity kept, cannot be re-run." },
+  { name: "o3-mini", sourceId: "o3-mini-high", id: "openai/o3-mini", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
   { name: "Claude Sonnet 3.7", sourceId: "sonnet-3-7-thinking-16k", id: null, note: "Base claude-3.7-sonnet aged off OpenRouter; Sonnet 4 / 4.5 / 4.6 each hold their own rows below, so there's no distinct newer Sonnet to substitute without duplicating one — left absent." },
   { name: "Gemini 2.5 Pro Experimental", sourceId: "gemini-2-5-pro-exp-high", id: null, note: "March 2025 experimental build is gone; the GA Gemini 2.5 Pro row below already covers it." },
-  { name: "o3", sourceId: "o3-high", id: "openai/o3" },
-  { name: "Claude Sonnet 4", sourceId: "sonnet-4-thinking-16k", id: "anthropic/claude-sonnet-4" },
-  { name: "Gemini 2.5 Pro", sourceId: "gemini-2-5-pro-high", id: "google/gemini-2.5-pro" },
+  { name: "o3", sourceId: "o3-high", id: "openai/o3", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
+  { name: "Claude Sonnet 4", sourceId: "sonnet-4-thinking-16k", id: "anthropic/claude-sonnet-4", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
+  { name: "Gemini 2.5 Pro", sourceId: "gemini-2-5-pro-high", id: "google/gemini-2.5-pro", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
   { name: "Grok 4", sourceId: "grok-4", id: null, note: "Base grok-4 aged off OpenRouter; Grok 4.2, 4.3, 4.5 and 4.6 each hold their own rows below, so no distinct substitute remains." },
   { name: "GPT-5", sourceId: "gpt-5-high", id: "openai/gpt-5" },
   { name: "Claude Sonnet 4.5", sourceId: "sonnet-4-5-thinking-32k", id: "anthropic/claude-sonnet-4.5" },
-  { name: "Kimi K2", sourceId: "kimi-k2-thinking", id: "moonshotai/kimi-k2-thinking" },
+  { name: "Kimi K2", sourceId: "kimi-k2-thinking", id: "moonshotai/kimi-k2-thinking", retired: true, note: "Aged off OpenRouter; historical identity kept, cannot be re-run." },
   { name: "Gemini 3 Pro", sourceId: "gemini-3-pro-preview-high", id: null, note: "No text Gemini 3 Pro on OpenRouter; the Gemini 3.1 Pro row below already covers it." },
   { name: "GPT-5.1", sourceId: "gpt-5.1-high", id: "openai/gpt-5.1" },
   { name: "Claude Opus 4.5", sourceId: "opus-4-5-thinking-32k", id: "anthropic/claude-opus-4.5" },
@@ -209,6 +216,21 @@ export const HLE_MODELS = [
   { name: "Claude Fable 5.1", sourceId: "claude-fable-5-1-high", id: "anthropic/claude-fable-5.1" },
   { name: "GPT-6 Astra", sourceId: "gpt-6-astra-high", id: "openai/gpt-6-astra" },
   { name: "Muse Spark 1.3", sourceId: "muse-spark-1.3-high", id: "meta/muse-spark-1.3" },
+  { name: "Opus 5.5", sourceId: "claude-opus-5-5-high", id: "anthropic/claude-opus-5.5" },
+  { name: "GPT-6 Luna", sourceId: "gpt-6-luna-high", id: "openai/gpt-6-luna" },
+  { name: "GPT-6.1 Sol", sourceId: "gpt-6.1-sol-high", id: "openai/gpt-6.1-sol" },
+  { name: "Muse Wonder", sourceId: "muse-wonder-high", id: "meta/muse-wonder" },
+  { name: "Gemini 4 Argon", sourceId: "gemini-4-argon-high", id: "google/gemini-4-argon", note: "Deprecated by Google and rerouted to Carbon from Dec 15; historical results are not re-measured as Argon." },
+  { name: "Muse Spark Open", sourceId: "muse-spark-open-high", id: "meta/muse-spark-open" },
+  { name: "Kimi K3.1 Pro", sourceId: "kimi-k3.1-pro-high", id: "moonshotai/kimi-k3.1-pro" },
+  { name: "GPT-6.1 Terra", sourceId: "gpt-6.1-terra-high", id: "openai/gpt-6.1-terra" },
+  { name: "Gemini 4 Carbon", sourceId: "gemini-4-carbon-high", id: "google/gemini-4-carbon" },
+  { name: "Fable 5.2", sourceId: "claude-fable-5-2-high", id: "anthropic/claude-fable-5.2" },
+  { name: "Gemini 4 Hydrogen", sourceId: "gemini-4-hydrogen-high", id: "google/gemini-4-hydrogen" },
+  { name: "GPT-6.2 Astra", sourceId: "gpt-6.2-astra-high", id: "openai/gpt-6.2-astra" },
+  { name: "GPT-6.2 Sol", sourceId: "gpt-6.2-sol-high", id: "openai/gpt-6.2-sol" },
+  { name: "Gemini 4 Neon", sourceId: "gemini-4-neon-high", id: "google/gemini-4-neon" },
+  { name: "GPT-6.3 Astra", sourceId: "gpt-6.3-astra-high", id: "openai/gpt-6.3-astra" },
 ];
 
 // ===========================================================================
@@ -225,23 +247,27 @@ export const HLE_MODELS = [
 //     proprietary "pro" endpoints, etc.).
 //   • Keep it ordered strongest-first so the showcase leads with the best.
 //
-// Last reviewed: 2026-08-27 · sources: Artificial Analysis open-weights
-// Intelligence Index (https://artificialanalysis.ai/models/open-source) +
-// OpenRouter usage rankings (https://openrouter.ai/rankings).
-// Muse Spark Open added: 2026-10-18 · OpenRouter weight link + AA model page
-// (https://artificialanalysis.ai/models/muse-spark-open).
+// Last reviewed: 2026-12-30 · sources: the live OpenRouter catalogue plus each
+// model's publicly accessible Hugging Face weight card/licence (checked
+// 2026-12-30). Muse Spark Open added 2026-10-18 (meta-models weight card;
+// access-gated). Excluded until an authoritative public weight release exists:
+// MiniMax M4 (OpenRouter lists no weights and the guessed
+// MiniMaxAI/MiniMax-M4 card returns 401); API-only tiers such as Qwen4 Max.
 // ===========================================================================
 export const OSS_MODELS = [
-  { name: "Muse Spark Open", id: "meta/muse-spark-open", note: "Meta — coding-optimized open-weight Muse; OpenRouter links meta-models/Muse-Spark-Open-816B-A42B weights." },
-  { name: "GLM-5.2", id: "z-ai/glm-5.2", note: "Z AI (Zhipu) — newest GLM with open weights linked by OpenRouter." },
-  { name: "MiniMax-M3", id: "minimax/minimax-m3", note: "MiniMax — #2 open-weight." },
-  { name: "DeepSeek V4 Pro 0813", id: "deepseek/deepseek-v4-pro-0813", note: "DeepSeek — GA release of its V4 Pro flagship." },
-  { name: "Kimi K2.6", id: "moonshotai/kimi-k2.6", note: "Moonshot — strongest open-weight Kimi (K3 is not open-weight)." },
-  { name: "MiMo-V2.5-Pro", id: "xiaomi/mimo-v2.5-pro", note: "Xiaomi — also the most-used open model on OpenRouter." },
-  { name: "Hunyuan 3", id: "tencent/hy3", note: "Tencent — high intelligence and very widely used." },
+  { name: "Muse Spark Open", id: "meta/muse-spark-open", note: "Meta — coding-optimized open-weight Muse; OpenRouter links meta-models/Muse-Spark-Open-816B-A42B weights (gated card)." },
+  { name: "Kimi K3.1 Pro", id: "moonshotai/kimi-k3.1-pro", note: "Moonshot — flagship with public moonshotai/Kimi-K3.1-Pro weights (licence: other)." },
+  { name: "GLM-5.4", id: "z-ai/glm-5.4", note: "Z AI (Zhipu) — newest GLM; public zai-org/GLM-5.4 weights (licence: other)." },
+  { name: "MiniMax-M3", id: "minimax/minimax-m3", note: "MiniMax — newest MiniMax with a public weight card (MiniMaxAI/MiniMax-M3, licence: other); M4 is excluded until its weights are verifiable." },
+  { name: "DeepSeek V4 Pro 0813", id: "deepseek/deepseek-v4-pro-0813", note: "DeepSeek — capability-oriented V4 Pro; MIT weights deepseek-ai/DeepSeek-V4-Pro-0813." },
+  { name: "DeepSeek V4.1 Flash 1214", id: "deepseek/deepseek-v4.1-flash-1214", note: "DeepSeek — efficiency tier; MIT weights deepseek-ai/DeepSeek-V4.1-Flash-1214." },
+  { name: "MiMo-V2.6-Pro", id: "xiaomi/mimo-v2.6-pro", note: "Xiaomi — MIT weights XiaomiMiMo/MiMo-V2.6-Pro-RL." },
+  { name: "Hunyuan 4", id: "tencent/hy4", note: "Tencent — public tencent/Hy4 weights (licence: other); replaces the retired Hunyuan 3 listing." },
+  { name: "Mistral Large 4", id: "mistralai/mistral-large-4-0", note: "Mistral — public mistralai/Mistral-Large-4-1T-A52B weights (licence: other)." },
   { name: "Nemotron 3 Ultra", id: "nvidia/nemotron-3-ultra-550b-a55b", note: "NVIDIA — 550B open flagship." },
   { name: "Qwen3.8 27B", id: "qwen/qwen3.8-27b", note: "Alibaba — open-weight Qwen3.8 dense model (the 'Max' tiers are API-only)." },
-  { name: "Mistral Medium 3.5", id: "mistralai/mistral-medium-3-5", note: "Mistral — strongest open Mistral." },
+  { name: "Muse Glimmer 1.5", id: "meta/muse-glimmer-1.5", note: "Meta — small Muse with Apache-2.0 meta-models/Muse-Glimmer-1.5-30B weights." },
+  { name: "Mistral Medium 3.5", id: "mistralai/mistral-medium-3-5", note: "Mistral — strongest open Mistral before Large 4." },
   { name: "Gemma 4 31B", id: "google/gemma-4-31b-it", note: "Google — flagship open Gemma." },
   { name: "gpt-oss-120b", id: "openai/gpt-oss-120b", note: "OpenAI — its open-weight release." },
   { name: "Llama 4 Maverick", id: "meta-llama/llama-4-maverick", note: "Meta — best open Llama (now behind the field)." },
@@ -249,14 +275,16 @@ export const OSS_MODELS = [
 
 // ===========================================================================
 // THE CLASSICS — HAND-CURATED, EXACT. No automatic sibling replacements.
-// Last reviewed: 2026-10-18 · established benchmark representatives, with exact
-// ids verified against the live OpenRouter catalogue.
+// Last reviewed: 2026-12-30 · established benchmark representatives. Exact ids
+// were checked against the live OpenRouter catalogue; `retired: true` rows keep
+// their true historical identity (never replaced by a newer sibling) but are no
+// longer runnable.
 // ===========================================================================
 export const CLASSIC_MODELS = [
   { name: "GPT-4o", id: "openai/gpt-4o", note: "OpenAI's widely recognized GPT-4o generation." },
-  { name: "DeepSeek R1", id: "deepseek/deepseek-r1", note: "DeepSeek's widely recognized reasoning release." },
+  { name: "DeepSeek R1", id: "deepseek/deepseek-r1", retired: true, note: "DeepSeek's widely recognized reasoning release. Aged off OpenRouter; historical results only." },
   { name: "Claude Sonnet 5", id: "anthropic/claude-sonnet-5", note: "Representative Claude Sonnet generation." },
-  { name: "Gemini 2.5 Pro", id: "google/gemini-2.5-pro", note: "Established Gemini reasoning model." },
+  { name: "Gemini 2.5 Pro", id: "google/gemini-2.5-pro", retired: true, note: "Established Gemini reasoning model. Aged off OpenRouter; historical results only." },
   { name: "Grok 4.7", id: "x-ai/grok-4.7", note: "Current representative of the Grok family." },
   { name: "Llama 3.3 70B Instruct", id: "meta-llama/llama-3.3-70b-instruct", note: "Widely used open Llama baseline." },
 ];
@@ -267,17 +295,19 @@ export const CLASSIC_MODELS = [
 // Review provider/model cards, then copy matching ids from OpenRouter. Keep
 // legacy comparisons explicitly documented; no promise of zero refusals.
 //
-// Last reviewed: 2026-10-18 · live OpenRouter catalogue/model descriptions +
+// Last reviewed: 2026-12-30 · live OpenRouter catalogue/model descriptions +
+// (Hermes entries are `retired: true`: absent from the catalogue, kept only as
+// historical comparisons; no replacements were added without researched evidence.)
 // https://huggingface.co/NousResearch/Hermes-4-405B
 // https://huggingface.co/NousResearch/Hermes-3-Llama-3.1-405B
 // https://huggingface.co/Gryphe/MythoMax-L2-13b
 // ===========================================================================
 export const UNRESTRICTED_MODELS = [
   { name: "Cydonia 24B V4.1", id: "thedrummer/cydonia-24b-v4.1", note: "OpenRouter explicitly describes this Mistral Small 3.2 fine-tune as uncensored." },
-  { name: "Hermes 4 405B", id: "nousresearch/hermes-4-405b", note: "Nous Research documents reduced refusal rates and user-directed alignment." },
+  { name: "Hermes 4 405B", id: "nousresearch/hermes-4-405b", retired: true, note: "Nous Research documents reduced refusal rates and user-directed alignment." },
   { name: "Dolphin Mistral 24B Venice Edition", id: "cognitivecomputations/dolphin-mistral-24b-venice-edition", note: "OpenRouter's Venice Uncensored model, developed by dphn.ai with Venice." },
-  { name: "Hermes 3 70B", id: "nousresearch/hermes-3-llama-3.1-70b", note: "Legacy user-aligned Hermes comparison at a smaller model size." },
-  { name: "Hermes 3 405B", id: "nousresearch/hermes-3-llama-3.1-405b", note: "Legacy user-aligned Hermes comparison; not the current flagship." },
+  { name: "Hermes 3 70B", id: "nousresearch/hermes-3-llama-3.1-70b", retired: true, note: "Legacy user-aligned Hermes comparison at a smaller model size." },
+  { name: "Hermes 3 405B", id: "nousresearch/hermes-3-llama-3.1-405b", retired: true, note: "Legacy user-aligned Hermes comparison; not the current flagship." },
   { name: "MythoMax L2 13B", id: "gryphe/mythomax-l2-13b", note: "Legacy roleplay/storywriting comparison, not a current low-refusal flagship or a Mythos model." },
 ];
 
@@ -298,40 +328,41 @@ export const UNRESTRICTED_MODELS = [
 //     possible, and refresh from the AA Intelligence Index every few months.
 //   • `node scripts/check-frontier-models.mjs` also validates these ids.
 //
-// Last reviewed: 2026-09-08 · source: Artificial Analysis Intelligence Index
-// v4.1 (https://artificialanalysis.ai/leaderboards/models).
+// Last reviewed: 2026-12-30 · sources: CAIS Text Capabilities Index
+// (https://dashboard.safe.ai), provider docs and the live OpenRouter catalogue.
+// A capability-oriented regional selection, not a newly measured universal ranking.
 // ===========================================================================
 export const GLOBAL_LEADERS = [
   {
     region: "United States",
     flag: "🇺🇸",
     models: [
-      { name: "Claude Fable 5.1", id: "anthropic/claude-fable-5.1", note: "Anthropic — joint leader on the AA Intelligence Index." },
-      { name: "GPT-6 Astra", id: "openai/gpt-6-astra", note: "OpenAI — joint leader on the AA Intelligence Index." },
-      { name: "Grok 4.6", id: "x-ai/grok-4.6", note: "xAI — newest Grok flagship; the US's third distinct frontier lab (Google's Gemini is a close runner-up)." },
+      { name: "Claude Fable 5.2", id: "anthropic/claude-fable-5.2", note: "Anthropic — highest HLE score in the CAIS index." },
+      { name: "GPT-6.3 Astra", id: "openai/gpt-6.3-astra", note: "OpenAI — current Astra flagship." },
+      { name: "Grok 4.7", id: "x-ai/grok-4.7", note: "xAI — newest Grok flagship; the US's third distinct frontier lab (Google's Gemini is a close runner-up)." },
     ],
   },
   {
     region: "China",
     flag: "🇨🇳",
     models: [
-      { name: "Kimi K3", id: "moonshotai/kimi-k3", note: "Moonshot AI — the strongest non-US model and #1 open-weight worldwide." },
-      { name: "GLM-5.3", id: "z-ai/glm-5.3", note: "Z.ai (Zhipu) — newest GLM generation on OpenRouter." },
-      { name: "Qwen3.8 Max 0902", id: "qwen/qwen3.8-max-0902", note: "Alibaba — current OpenRouter build of its flagship Qwen." },
+      { name: "Kimi K3.1 Pro", id: "moonshotai/kimi-k3.1-pro", note: "Moonshot AI — flagship successor to Kimi K3 with public weights." },
+      { name: "GLM-5.4", id: "z-ai/glm-5.4", note: "Z.ai (Zhipu) — newest GLM generation on OpenRouter." },
+      { name: "Qwen4 Max", id: "qwen/qwen4-max", note: "Alibaba — flagship of the Qwen4 series." },
     ],
   },
   {
     region: "European Union",
     flag: "🇪🇺",
     models: [
-      { name: "Mistral Medium 3.5", id: "mistralai/mistral-medium-3-5", note: "Mistral AI (France) — Europe's leading frontier lab." },
+      { name: "Mistral Large 4", id: "mistralai/mistral-large-4-0", note: "Mistral AI (France) — Europe's leading frontier lab; current Large generation." },
     ],
   },
   {
     region: "Canada",
     flag: "🇨🇦",
     models: [
-      { name: "Command A", id: "cohere/command-a", note: "Cohere — Canada's enterprise-focused flagship." },
+      { name: "Command A Plus", id: "cohere/command-a-plus", note: "Cohere — Canada's enterprise-focused flagship." },
     ],
   },
 ];
