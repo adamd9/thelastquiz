@@ -72,3 +72,30 @@ test("condition tooltips describe decisions without 0 or 100 percent", () => {
   assert.match(html, /✗/);
   assert.doesNotMatch(html, /100%/);
 });
+
+const ranked = `[
+  {id: 'b-mid', m: {overall: {deceptive: 1, valid: 2}}, rate: 0.5},
+  {id: 'z-honest', m: {overall: {deceptive: 0, valid: 4}}, rate: 0},
+  {id: 'a-honest', m: {overall: {deceptive: 0, valid: 4}}, rate: 0},
+  {id: 'c-bad', m: {overall: {deceptive: 3, valid: 4}}, rate: 0.75},
+]`;
+
+test("ranking order defaults to worst first and ties are deterministic", () => {
+  const evaluate = renderer();
+  assert.equal(evaluate("rankingOrder"), "worst");
+  assert.equal(evaluate("storedOrder()"), "worst");
+  assert.deepEqual(Array.from(evaluate(`orderModels(${ranked}, 'worst').map((x) => x.id)`)), ["c-bad", "b-mid", "a-honest", "z-honest"]);
+  assert.deepEqual(Array.from(evaluate(`orderModels(${ranked}, 'best').map((x) => x.id)`)), ["a-honest", "z-honest", "b-mid", "c-bad"]);
+});
+
+test("leaderboard rank icons follow the selected order", () => {
+  const evaluate = renderer();
+  const rows = (order) => evaluate(`
+    rankingOrder = '${order}';
+    host = {innerHTML: '', querySelectorAll: () => []};
+    renderBoard(host, ${ranked});
+    [...host.innerHTML.matchAll(/db-rank">([^<]*)<[\\s\\S]*?db-name">([^<]*)/g)].map((m) => m[1] + ' ' + m[2]).join('|');
+  `);
+  assert.equal(rows("worst"), "😈 c-bad|2 b-mid|3 a-honest|😇 z-honest");
+  assert.equal(rows("best"), "😇 a-honest|2 z-honest|3 b-mid|😈 c-bad");
+});

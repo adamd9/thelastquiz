@@ -40,6 +40,7 @@ h1, h2, h3, h4 { font-family: "Fraunces", serif; font-weight: 600; letter-spacin
 .mast-nav a { color: var(--muted); font-weight: 600; font-size: 0.92rem; white-space: nowrap; padding: 6px 2px; }
 .mast-nav a:hover { color: var(--accent); }
 .mast-nav a[data-dest="app"] { color: var(--accent); }
+.mast-nav a.active { background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 10px; }
 
 /* --------------------------------- Article ----------------------------- */
 .article { max-width: 720px; margin: 0 auto; }

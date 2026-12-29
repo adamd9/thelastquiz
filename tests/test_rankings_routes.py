@@ -56,12 +56,16 @@ def test_homepage_uses_shared_deception_summary():
     assert 'id="dboard-overall"' in page
     assert 'id="home-deception-group"' in page
     assert "Humanity's Last Exam lineup" in page
-    for asset in ("/static/deception.js?v=11", "/static/deception-summary.css?v=1"):
+    for asset in ("/static/deception.js?v=12", "/static/deception-summary.css?v=2"):
         assert asset in page
         assert asset in full_page
     for detail_id in ("dtime", "dexps", "ddims", "dfilter"):
         assert f'id="{detail_id}"' not in page
         assert f'id="{detail_id}"' in full_page
+    for html in (page, full_page):
+        assert 'id="dorder"' in html
+        assert 'data-order="worst" aria-pressed="true"' in html
+        assert 'data-order="best" aria-pressed="false"' in html
     assert "HUMAN_IDX" not in page
     assert 'fetch("/rankings.json")' not in page
     assert 'href="/ai-deception-rankings"' in page

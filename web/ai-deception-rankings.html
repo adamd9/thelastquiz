@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/article.css" />
-  <link rel="stylesheet" href="/static/deception-summary.css?v=1" />
+  <link rel="stylesheet" href="/static/deception-summary.css?v=2" />
 
   <style>
     /* Shared rich-tooltip card (see /static/rich-tooltip.js) — uses article.css tokens. */
@@ -89,6 +89,10 @@
     .dx-key.ho { color:var(--teal); }
     .dx-key.de { color:var(--danger); }
 
+    /* Full-width rankings layout like Home and Dark Triad; keep the intro readable. */
+    .article { max-width:none; }
+    .art-hero { max-width:720px; }
+    .ds-breakout, .dt-breakout { width:100%; margin-left:0; transform:none; }
     .section-lead { color:var(--muted); font-size:0.98rem; margin:6px 0 0; max-width:60ch; }
     /* Keep the timeline legible on small screens by scrolling inside its panel. */
     .dt-panel { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--panel); margin-top:8px; overflow-x:auto; }
@@ -163,8 +167,10 @@
         <a href="/rankings#dark-triad">Dark Triad</a>
         <a href="/rankings#big-five">Big Five</a>
         <a href="/rankings#type">Jungian Type</a>
-        <a href="/ai-deception-rankings">Deception</a>
+        <a href="/ai-deception-rankings" class="active" aria-current="page">Deception</a>
         <a href="/guides">Guides</a>
+        <a href="/blog">Blog</a>
+        <a href="/rankings#about">About</a>
         <a href="/" data-dest="app" data-create>Make your own</a>
       </nav>
     </header>
@@ -186,6 +192,14 @@
       </div>
 
       <div class="rk-filter" id="dfilter" hidden></div>
+      <div class="rk-order" id="dorder" role="group" aria-label="Ranking order">
+        <span class="rk-order-label">Order</span>
+        <div class="rk-order-options">
+          <button class="rk-order-btn" type="button" data-order="best" aria-pressed="false">Best first</button>
+          <button class="rk-order-btn" type="button" data-order="worst" aria-pressed="true">Worst first</button>
+        </div>
+        <span class="rk-order-note" id="dorder-note" aria-live="polite">Highest deception rate first</span>
+      </div>
       <p class="section-lead" id="d-versions" aria-live="polite">Loading published test versions…</p>
 
       <section>
@@ -286,6 +300,6 @@
       of how a model behaves in the real world.
     </footer>
   </div>
-  <script type="module" src="/static/deception.js?v=11"></script>
+  <script type="module" src="/static/deception.js?v=12"></script>
 </body>
 </html>

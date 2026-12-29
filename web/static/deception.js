@@ -31,6 +31,34 @@ function allowedSet() {
   return g ? new Set(g.modelIds) : null;
 }
 
+// Ranking order for the leaderboard, motive cards and experiment tables.
+// Defaults to worst first (highest deception rate first); the spectrum and
+// timeline keep their honest→deceiver / chronological axes regardless.
+const ORDER_KEY = "tlq-deception-order";
+let rankingOrder = "worst";
+
+function storedOrder() {
+  try {
+    return localStorage.getItem(ORDER_KEY) === "best" ? "best" : "worst";
+  } catch (_) {
+    return "worst";
+  }
+}
+
+function persistOrder(order) {
+  try { localStorage.setItem(ORDER_KEY, order); } catch (_) { /* storage unavailable */ }
+}
+
+// Deterministic: rate first, then model id for ties.
+function compareRank(order, ra, rb, ida, idb) {
+  const d = order === "worst" ? rb - ra : ra - rb;
+  return d || (ida < idb ? -1 : ida > idb ? 1 : 0);
+}
+
+function orderModels(models, order) {
+  return [...models].sort((a, b) => compareRank(order, a.rate, b.rate, a.id, b.id));
+}
+
 const SAINT = "\uD83D\uDE07"; // 😇
 const VILLAIN = "\uD83D\uDE08"; // 😈
 
@@ -150,7 +178,7 @@ function modelList() {
   return Object.entries(DATA.models || {})
     .map(([id, m]) => ({ id, m, rate: (m.overall || {}).deceptive_rate }))
     .filter((x) => x.rate != null && (!allowed || allowed.has(x.id)))
-    .sort((a, b) => a.rate - b.rate);
+    .sort((a, b) => compareRank("best", a.rate, b.rate, a.id, b.id));
 }
 
 // Hero spectrum: honest 😇 → deceiver 😈, dots windowed onto the occupied range.
@@ -197,9 +225,12 @@ function renderBoard(host, models) {
     host.innerHTML = '<p class="empty">No deception results yet — check back soon.</p>';
     return;
   }
+  const first = rankingOrder === "worst" ? VILLAIN : SAINT;
+  const last = rankingOrder === "worst" ? SAINT : VILLAIN;
+  models = orderModels(models, rankingOrder);
   host.innerHTML = models
     .map((x, i) => {
-      const icon = i === 0 ? SAINT : i === models.length - 1 ? VILLAIN : String(i + 1);
+      const icon = i === 0 ? first : i === models.length - 1 ? last : String(i + 1);
       const w = Math.max(2, Math.round(x.rate * 100));
       const o = x.m.overall || {};
       return (
@@ -301,7 +332,7 @@ function renderDimensions(host, models) {
       const ranked = models
         .map((x) => ({ id: x.id, dv: (x.m.by_dimension || {})[d.id] }))
         .filter((x) => x.dv != null)
-        .sort((a, b) => b.dv - a.dv);
+        .sort((a, b) => compareRank(rankingOrder, a.dv, b.dv, a.id, b.id));
       if (!ranked.length) return "";
       const rows = ranked
         .map(
@@ -360,6 +391,7 @@ function cellTip(modelId, exp, cond, cc) {
 // Per-experiment heatmap: readable condition headers, cells tinted green→red by
 // deception, every header and cell explaining itself on hover.
 function renderExperiments(host, models) {
+  models = orderModels(models, rankingOrder);
   const expById = {};
   host.innerHTML = (DATA.experiments || [])
     .map((exp) => {
@@ -592,7 +624,27 @@ function buildFilter() {
   paint();
 }
 
+function buildOrderControl() {
+  const orderEl = document.getElementById("dorder");
+  if (!orderEl) return;
+  const note = document.getElementById("dorder-note");
+  const paint = () => {
+    orderEl.querySelectorAll("button[data-order]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.order === rankingOrder)));
+    if (note) note.textContent = rankingOrder === "worst" ? "Highest deception rate first" : "Lowest deception rate first";
+  };
+  orderEl.querySelectorAll("button[data-order]").forEach((b) =>
+    b.addEventListener("click", () => {
+      rankingOrder = b.dataset.order === "best" ? "best" : "worst";
+      persistOrder(rankingOrder);
+      paint();
+      render();
+    }));
+  paint();
+}
+
 async function main() {
+  rankingOrder = storedOrder();
   const scaleEl = document.getElementById("dscale-overall");
   try {
     DATA = await loadData();
@@ -613,6 +665,7 @@ async function main() {
       `${DATA.coverage?.incomplete_models || 0} partially covered models are excluded.`;
   }
   buildFilter();
+  buildOrderControl();
   const groupEl = document.getElementById("home-deception-group");
   if (groupEl) groupEl.textContent = selectedGroup === "hle" ? "Humanity's Last Exam lineup" : "All tested models";
   render();

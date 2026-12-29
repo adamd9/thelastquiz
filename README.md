@@ -67,7 +67,10 @@ LLM Pop Quiz Bench is a full-stack web application that:
 The public homepage leads with the deception spectrum and overall leaderboard,
 filtered to the Humanity's Last Exam (HLE) model group when available. It shares
 the renderer and `/deception.json` snapshot (with a live API fallback) with the
-full deception rankings page. The release-date timeline and experiment/motive
+full deception rankings page. Both offer a Best first / Worst first order
+control (default Worst first: highest deception rate first, remembered per browser)
+for the leaderboard, motive cards and experiment tables; the spectrum and
+timeline keep their axes. The release-date timeline and experiment/motive
 breakdowns stay on `/ai-deception-rankings`; personality rankings remain at
 `/rankings`.
 
